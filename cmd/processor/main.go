@@ -75,6 +75,11 @@ func main() {
 		}
 		span.SetAttributes(attribute.String("order.id", order.ID))
 
+		// Record the backlog on each order's trace.
+		if info, err := cons.Info(ctx); err == nil {
+			span.SetAttributes(attribute.Int64("consumer.pending", int64(info.NumPending)))
+		}
+
 		// Simulated processing latency (~50ms).
 		time.Sleep(time.Duration(30+rand.IntN(40)) * time.Millisecond)
 
