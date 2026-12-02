@@ -31,7 +31,7 @@ jobs:
           chmod 600 /tmp/insights.creds
 
       # nats-impact is private under another owner, so a direct
-      # `uses: synadia-labs/nats-impact@v0.0.1` cannot resolve; check out the
+      # `uses: synadia-labs/nats-impact@v0.1.0` cannot resolve; check out the
       # release tag with a read token and run the composite action from the
       # local path. NATS_IMPACT_TOKEN is a fine-grained PAT with read-only
       # Contents access to synadia-labs/nats-impact.
@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: synadia-labs/nats-impact
-          ref: v0.0.1
+          ref: v0.1.0
           token: ${{ secrets.NATS_IMPACT_TOKEN }}
           path: .nats-impact
 
