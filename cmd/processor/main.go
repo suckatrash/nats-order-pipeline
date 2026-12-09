@@ -74,6 +74,7 @@ func main() {
 			return
 		}
 		span.SetAttributes(attribute.String("order.id", order.ID))
+		publishProgress(ctx, nc, order.ID, "validating")
 
 		// Simulated processing latency (~50ms).
 		time.Sleep(time.Duration(30+rand.IntN(40)) * time.Millisecond)
@@ -81,6 +82,7 @@ func main() {
 		// ~5% rejection rate for realistic variety.
 		if rand.IntN(100) < 5 {
 			order.Status = "rejected"
+			publishProgress(ctx, nc, order.ID, "rejected")
 			if err := publishStatus(ctx, nc, natsutil.SubjectOrderRejected, order); err != nil {
 				tracing.RecordError(span, err)
 				slog.Warn("publish rejected failed", "error", err)
@@ -95,7 +97,9 @@ func main() {
 			return
 		}
 
+		publishProgress(ctx, nc, order.ID, "payment_authorized")
 		order.Status = "processed"
+		publishProgress(ctx, nc, order.ID, "processed")
 		if err := publishStatus(ctx, nc, natsutil.SubjectOrderProcessed, order); err != nil {
 			tracing.RecordError(span, err)
 			slog.Warn("publish processed failed", "error", err)
@@ -117,6 +121,19 @@ func main() {
 	slog.Info("processor running")
 	<-ctx.Done()
 	slog.Info("shutting down", "processed", processed.Load(), "rejected", rejected.Load())
+}
+
+// publishProgress publishes a step of an order's progress on its status
+// subject, so a customer can follow the order. A failed update is logged, not
+// retried: the order itself carries on.
+func publishProgress(ctx context.Context, nc *nats.Conn, orderID, status string) {
+	data, _ := json.Marshal(natsutil.StatusUpdate{OrderID: orderID, Status: status, At: time.Now().UTC()})
+	_, span := tracing.StartPublish(ctx, natsutil.SubjectOrderStatus)
+	defer span.End()
+	if err := nc.Publish(natsutil.SubjectOrderStatus+"."+orderID, data); err != nil {
+		tracing.RecordError(span, err)
+		slog.Warn("publish status update failed", "order_id", orderID, "status", status, "error", err)
+	}
 }
 
 // publishStatus publishes order to subject over core NATS with a producer span,
