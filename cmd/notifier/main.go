@@ -1,5 +1,5 @@
-// notifier consumes ORDERS.processed and logs notifications. Occasionally
-// simulates back-pressure by delaying acknowledgments.
+// notifier consumes ORDERS.processed and logs notifications. Simulates
+// back-pressure by delaying acknowledgments for a share of messages.
 package main
 
 import (
@@ -74,8 +74,8 @@ func main() {
 		}
 		span.SetAttributes(attribute.String("order.id", order.ID))
 
-		// Occasional back-pressure simulation (~2% of messages).
-		if rand.IntN(100) < 2 {
+		// Back-pressure simulation (~10% of messages).
+		if rand.IntN(100) < 10 {
 			time.Sleep(time.Duration(500+rand.IntN(1500)) * time.Millisecond)
 		}
 
