@@ -75,8 +75,8 @@ func main() {
 		}
 		span.SetAttributes(attribute.String("order.id", order.ID))
 
-		// Simulated processing latency (~50ms).
-		time.Sleep(time.Duration(30+rand.IntN(40)) * time.Millisecond)
+		// Simulated processing latency (~25ms).
+		time.Sleep(time.Duration(15+rand.IntN(20)) * time.Millisecond)
 
 		// ~5% rejection rate for realistic variety.
 		if rand.IntN(100) < 5 {
