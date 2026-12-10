@@ -25,6 +25,9 @@ const (
 	SubjectOrderProcessed = "ORDERS.processed"
 	SubjectOrderRejected  = "ORDERS.rejected"
 	SubjectOrdersAll      = "ORDERS.>"
+	// SubjectOrderStatus prefixes an order's status updates, one subject per
+	// order: ORDERS.status.<order id>.
+	SubjectOrderStatus      = "ORDERS.status"
 	SubjectAnalyticsSummary = "ANALYTICS.summary"
 )
 

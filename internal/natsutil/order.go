@@ -13,6 +13,14 @@ type Order struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// StatusUpdate is one step in an order's progress, for customers tracking
+// their order.
+type StatusUpdate struct {
+	OrderID string    `json:"order_id"`
+	Status  string    `json:"status"`
+	At      time.Time `json:"at"`
+}
+
 // AnalyticsSummary is a periodic summary of order activity.
 type AnalyticsSummary struct {
 	WindowStart     time.Time `json:"window_start"`
