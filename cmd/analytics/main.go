@@ -148,7 +148,7 @@ func main() {
 	defer cc.Stop()
 
 	// Periodic summary publication.
-	interval := 30 * time.Second
+	interval := 10 * time.Second
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
