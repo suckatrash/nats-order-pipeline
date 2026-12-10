@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
-	"math/rand/v2"
 	"os"
 	"os/signal"
 	"sync/atomic"
@@ -73,11 +72,6 @@ func main() {
 			return
 		}
 		span.SetAttributes(attribute.String("order.id", order.ID))
-
-		// Occasional back-pressure simulation (~2% of messages).
-		if rand.IntN(100) < 2 {
-			time.Sleep(time.Duration(500+rand.IntN(1500)) * time.Millisecond)
-		}
 
 		slog.Debug("notification sent", "order_id", order.ID, "customer", order.Customer)
 		msg.Ack()
